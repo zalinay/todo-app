@@ -4,6 +4,7 @@ const form = document.getElementById('todo-form');
 const input = document.getElementById('todo-input');
 const list = document.getElementById('todo-list');
 const empty = document.getElementById('empty');
+const clearBtn = document.getElementById('clear-completed');
 
 function load() {
   try {
@@ -23,8 +24,12 @@ function save() {
 function render() {
   list.innerHTML = '';
   empty.hidden = todos.length > 0;
+  clearBtn.hidden = !todos.some(t => t.done);
 
-  todos.forEach(todo => {
+  // Active tasks first, completed ones at the bottom (original order kept within each group)
+  const sorted = [...todos.filter(t => !t.done), ...todos.filter(t => t.done)];
+
+  sorted.forEach(todo => {
     const li = document.createElement('li');
     li.className = 'todo' + (todo.done ? ' done' : '');
 
@@ -54,6 +59,12 @@ function render() {
     list.appendChild(li);
   });
 }
+
+clearBtn.addEventListener('click', () => {
+  todos = todos.filter(t => !t.done);
+  save();
+  render();
+});
 
 form.addEventListener('submit', e => {
   e.preventDefault();
